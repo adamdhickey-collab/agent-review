@@ -44,7 +44,7 @@ async function press(page: Page, name: string | RegExp, role: 'button' | 'link' 
 }
 
 test('the front door is the first stage, and a run’s own address is the run', async ({ page }) => {
-  await open(page, '#/');
+  await open(page, '#/cycle/discover');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Something is wrong with archiving. What, exactly?');
   await expect(page).toHaveTitle('Design cycle: Discover · Agent Review');
   await expect(page.locator('.cycle__setup')).toContainText('Orchestration is setting an agent up');
@@ -66,9 +66,13 @@ test('the front door is the first stage, and a run’s own address is the run', 
   }
 });
 
-test('the product’s name goes to the first stage', async ({ page }) => {
+test('the product’s name goes to the front door, and the bar’s Design cycle goes to the first stage', async ({ page }) => {
   await open(page, '#/queue');
-  await page.getByRole('link', { name: 'Agent Review, start of the design cycle' }).click();
+  await page.getByRole('link', { name: 'Agent Review, the change to review' }).click();
+  await expect(page).toHaveURL(/#\/$/);
+  await arrived(page, 'The agent changed bulk archive. What can go ahead?');
+  await open(page, '#/queue');
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: /Design cycle/ }).click();
   await expect(page).toHaveURL(/#\/cycle\/discover$/);
   await arrived(page, 'Something is wrong with archiving. What, exactly?');
 });

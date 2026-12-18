@@ -165,7 +165,7 @@ export function CycleScreen({ stage }: { stage: StageId }) {
             each one screen, for a reader who won't play six stages. */}
         {stage === 'discover' ? (
           <p className="cycle__shortcuts">
-            Short on time? <a href={href({ name: 'compare' })}>Compare the three fixes</a> or <a href={href({ name: 'decision' })}>see the decision Adam made</a>.
+            Short on time? <a href={href({ name: 'compare' })}>Compare the three fixes</a>, <a href={href({ name: 'decision' })}>see the decision Adam made</a>, or <a href={href({ name: 'review' })}>review the agent&rsquo;s change</a>.
           </p>
         ) : null}
         <dl className="cycle__roles">

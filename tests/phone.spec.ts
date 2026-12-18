@@ -67,7 +67,8 @@ for (const width of WIDTHS) {
 
     /* The cycle's later stages open from the choices before them (seed.ts). */
     const SCREENS: [string, string, object?][] = [
-      ['the design cycle, discover, the front door', '#/'],
+      ['the change review, the front door', '#/'],
+      ['the design cycle, discover', '#/cycle/discover'],
       ['the three fixes', '#/compare'],
       ['the decision', '#/decision'],
       ['about the experiment', '#/about'],

@@ -695,6 +695,36 @@ stages:
   either follows it without asking or asks again, depending only on whether
   the box is ticked. The model learns nothing from the answer by itself.
 
+### The review in front (2026-12-18)
+
+The front door (`#/`) is the change review, `ReviewScreen`. The design
+cycle keeps every stage, its gate, and its tour at `#/cycle/discover`,
+one link in.
+
+- **Why.** Design Workbench now carries "how a designer decides what to
+  build": working versions side by side, a decision, a brief. The cycle's
+  Explore and Evaluate overlap with it. This product's own subject is
+  what happens after the agent builds: what went through on the checks,
+  what needs a person, and which person.
+- **Sorted by who has to look.** Six changes in four groups: went through
+  on the checks, needs the designer's decision, needs design system
+  review, needs a business answer. The designer can act on one group and
+  can only send the other two on.
+- **Four answers, not a quiz.** Accept, send back, set a condition, or
+  ask for more information. Each changes the working screen
+  (`ArchiveFlow`) or holds the change, and none is marked right or wrong.
+- **The rule has an owner and a way out.** Why, where it applies, where
+  it doesn't, who owns it, how it was validated, and that it can be
+  revoked. Trying it on three unseen cases is optional here; in Learn
+  (#128) it is required before the rule is kept. The cases are #128's.
+- **Real and simulated are marked apart.** Changes that happened in the
+  recorded Claude Code experiment carry a badge. Priya Raman, Dana
+  Whitfield, the sending, and the saving are simulated.
+- **Settled the same day.** Adam twice turned down a start screen in
+  front of the cycle (2026-11-18, 2026-11-23). Asked whether this review
+  should stay in front or the cycle go back, he kept the review: it is a
+  working review, not a summary.
+
 ## Exploration: three information architectures
 
 Pencil is not available here (no MCP server, no application), so the

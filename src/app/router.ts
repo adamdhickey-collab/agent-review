@@ -44,11 +44,19 @@ import { isScene, type SceneId } from '../review/SceneScreen/scenes';
    as confusing, and he wants the full experience in front. "/" is Discover
    again. The three fixes, the decision and About keep their addresses (the
    case study links to "/compare"), and Discover offers them in one line
-   for a reader short on time. */
+   for a reader short on time.
+
+   Since 2026-12-18 the front door is the change review ("/", and "/review"
+   by name): one change from a coding agent, sorted by who has to look at
+   it (review/ReviewScreen). Design Workbench became the project about
+   comparing working versions, so this one opens on reviewing what an agent
+   built. The design cycle is whole and unchanged at "/cycle", with its
+   tour, and the review links to it. "/decide" still opens Discover. */
 
 export type QuickBatch = 'active' | 'routine';
 
 export type Route =
+  | { name: 'review' }
   | { name: 'compare'; fix?: DirectionId }
   | { name: 'decision'; batch?: QuickBatch }
   | { name: 'about' }
@@ -61,7 +69,8 @@ export type Route =
 
 export function parse(hash: string): Route {
   const path = hash.replace(/^#/, '') || '/';
-  if (path === '/' || path === '/decide' || path === '/decide/') return { name: 'cycle', stage: 'discover' };
+  if (path === '/' || path === '/review' || path === '/review/') return { name: 'review' };
+  if (path === '/decide' || path === '/decide/') return { name: 'cycle', stage: 'discover' };
   if (path === '/compare' || path === '/compare/') return { name: 'compare' };
   const fx = path.match(/^\/compare\/([a-z]+)\/?$/);
   if (fx && DIRECTIONS.some((d) => d.id === fx[1])) return { name: 'compare', fix: fx[1] as DirectionId };
@@ -83,6 +92,8 @@ export function parse(hash: string): Route {
 
 export function href(route: Route): string {
   switch (route.name) {
+    case 'review':
+      return '#/';
     case 'compare':
       return route.fix && route.fix !== 'undo' ? `#/compare/${route.fix}` : '#/compare';
     case 'decision':
