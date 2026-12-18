@@ -219,7 +219,7 @@ test.describe('the tour on a phone', () => {
     await open(page, '#/cycle/discover');
     await page.getByRole('button', { name: 'Watch the tour' }).first().click();
     const bar = page.getByRole('region', { name: 'Guided tour' });
-    await expect(bar).toContainText('Step 1 of 18');
+    await expect(bar).toContainText('Step 1 of 19');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
     const small = await bar.evaluate((el, floor) => {
       const out: string[] = [];
@@ -233,7 +233,7 @@ test.describe('the tour on a phone', () => {
     expect(small, `controls under ${FLOOR}px`).toEqual([]);
 
     await bar.getByRole('button', { name: 'Next step' }).tap();
-    await expect(bar).toContainText('Step 2 of 18');
+    await expect(bar).toContainText('Step 2 of 19');
     const tip = await bar.getByRole('button', { name: 'Next step' }).evaluate((b) => getComputedStyle(b, '::after').opacity);
     expect(tip, 'no tooltip left up after a tap').toBe('0');
   });

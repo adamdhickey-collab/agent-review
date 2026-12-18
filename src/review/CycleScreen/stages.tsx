@@ -16,6 +16,11 @@ import {
   BATCHES,
   BUILT_IN,
   buildNameOf,
+  CASE_CALL,
+  casesOf,
+  challenged,
+  listOf,
+  type CaseCall,
   CONSTRAINTS,
   decided,
   criteriaOf,
@@ -992,28 +997,45 @@ export function Delegate() {
 
 /* ---------- 6. LEARN ---------- */
 
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 /** The later run that reads the saved rule, or doesn't: Learn's, and the
     quick path's, where the rule is Adam's rather than the visitor's. */
-export function LaterRun({ kept, mine = false }: { kept: boolean; mine?: boolean }) {
+export function LaterRun({ kept, mine = false, merge = null }: { kept: boolean; mine?: boolean; merge?: CaseCall | null }) {
+  const whose = mine ? 'the' : 'your';
   return (
     <div className="cycle__later" data-kept={kept || undefined}>
       <p className="cycle__later-when">
         <Badge variant="outline">Later, simulated</Badge>
         An agent adds Merge duplicates to the customers screen. Merging removes records.
       </p>
-      {kept ? (
+      {!kept ? (
+        <p className="cycle__later-then">
+          <Badge icon="message-question">Asks again</Badge>
+          <span>Without a saved rule, it builds what the new brief says, and {mine ? 'the designer answers' : 'you answer'} the same question again.</span>
+        </p>
+      ) : merge === 'limit' ? (
+        <p className="cycle__later-then">
+          <Badge tone="warning" icon="message-question">
+            Asks, as the rule says
+          </Badge>
+          <span>It finds {whose} saved rule, reads that merging is outside it, and asks before it builds. It doesn’t stretch a rule written for archiving over a merge.</span>
+        </p>
+      ) : merge === 'revise' ? (
+        <p className="cycle__later-then">
+          <Badge tone="success" icon="check">
+            Follows the revision
+          </Badge>
+          <span>It finds {whose} saved rule and shows which record survives before the press. The change cites the rule, so a reviewer can see where the behavior came from.</span>
+        </p>
+      ) : (
         <p className="cycle__later-then">
           <Badge tone="success" icon="check">
             Follows the rule
           </Badge>
           <span>
-            It finds {mine ? 'the' : 'your'} saved rule, builds to it, and doesn’t ask {mine ? 'the designer' : 'you'} again. The change cites the rule, so a reviewer can see where the behavior came from.
+            It finds {whose} saved rule, builds to it, and doesn’t ask {mine ? 'the designer' : 'you'} again. The change cites the rule, so a reviewer can see where the behavior came from.
           </span>
-        </p>
-      ) : (
-        <p className="cycle__later-then">
-          <Badge icon="message-question">Asks again</Badge>
-          <span>Without a saved rule, it builds what the new brief says, and {mine ? 'the designer answers' : 'you answer'} the same question again.</span>
         </p>
       )}
     </div>
@@ -1031,23 +1053,36 @@ export function Learn() {
   /* The checks that ran for real in this repository, against the screens the cycle renders, and the ones that are the simulated agent's report. */
   const real = build.verified.filter((v) => v.how.startsWith('npm'));
   const reported = build.verified.filter((v) => !real.includes(v));
+  const cases = casesOf(cycle);
+  const ready = challenged(cycle);
 
   return (
     <div className="cycle__work">
       <Move stage="learn" title="Save this rule for the next agent?">
         <p className="cycle__move-lead">Your decision can guide the next agent, but only if you save it as a rule. The agent doesn’t learn from your answer on its own.</p>
-        <blockquote className="cycle__rule">{outcome.guidance}</blockquote>
+        <blockquote className="cycle__rule">{outcome.rule.text}</blockquote>
         <dl className="cycle__rule-facts">
           <div>
             <dt>Applies to</dt>
             <dd>Bulk actions that remove records, on customer screens</dd>
           </div>
+          {outcome.rule.limits.length ? (
+            <div>
+              <dt>Doesn’t cover</dt>
+              <dd>{sentence(listOf(outcome.rule.limits))}. There, the agent asks.</dd>
+            </div>
+          ) : null}
           <div>
             <dt>Carries</dt>
             <dd>Your reason, and the risk it accepts</dd>
           </div>
         </dl>
-        <Checkbox label="Save the rule for customer screens" checked={cycle.kept} onChange={(e) => cycleDo({ type: 'keep', on: e.currentTarget.checked })} />
+        {ready ? null : (
+          <p className="cycle__from" role="status">
+            Tried on {outcome.rule.tried} of {cases.length} cases. Make a call on each before you save it.
+          </p>
+        )}
+        <Checkbox label="Save the rule for customer screens" checked={cycle.kept} disabled={!ready && !cycle.kept} onChange={(e) => cycleDo({ type: 'keep', on: e.currentTarget.checked })} />
         {cycle.kept ? <Consequence>Saved. Anyone can read it, and clearing the box revokes it. Revoking won’t change what was built.</Consequence> : null}
         {/* The cycle's one way out (since 2026-10-26, when the bar stopped
             offering the product's other places on the cycle): the two runs,
@@ -1068,9 +1103,42 @@ export function Learn() {
       </Move>
 
       <div className="cycle__main">
+        <Section title="Try the rule on three cases it wasn’t written from">
+          <p className="cycle__lead">The rule came from one batch. For each case, keep the rule as written, revise it, or limit it so the next agent asks.</p>
+          <ol className="cycle__cases" role="list">
+            {cases.map((c) => {
+              const call = cycle.challenge[c.id];
+              return (
+                <li key={c.id} className="cycle__case" data-case={c.id} data-called={call ?? undefined}>
+                  <h3 className="cycle__h3">{c.name}</h3>
+                  <p className="cycle__case-written">
+                    <span className="cycle__case-label">As written</span>
+                    <span>{c.asWritten}</span>
+                  </p>
+                  <div className="cycle__case-calls" role="group" aria-label={`Your call: ${c.name}`}>
+                    {(Object.keys(CASE_CALL) as CaseCall[]).map((k) => (
+                      <Button key={k} variant="secondary" data-call={k} aria-pressed={call === k} leadingIcon={call === k ? 'check' : undefined} onClick={() => cycleDo({ type: 'case', id: c.id, call: k })}>
+                        {CASE_CALL[k]}
+                      </Button>
+                    ))}
+                  </div>
+                  {call ? <Consequence>{c.calls[call]}</Consequence> : null}
+                </li>
+              );
+            })}
+          </ol>
+          <p className="cycle__from">
+            A rule checked only on the case it came from can look better than it is. In{' '}
+            <a className="cycle__cite" href="https://arxiv.org/abs/2612.27948">
+              one 2026 study
+            </a>
+            , a rule cleared its own incident in 6 runs of 6 and changed nothing on a related task. That was one agent and one pair of tasks.
+          </p>
+        </Section>
+
         <Section title="Next time, the rule does the asking">
           <p className="cycle__lead">Today’s judgment becomes tomorrow’s orchestration, if you save it.</p>
-          <LaterRun kept={cycle.kept} />
+          <LaterRun kept={cycle.kept} merge={cycle.challenge.merge} />
         </Section>
 
         <Section title="The handoff to engineering">

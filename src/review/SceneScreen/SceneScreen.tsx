@@ -441,7 +441,7 @@ function Learn() {
     <StageFrame at="learn" title="Save this rule for the next agent?">
       <div className="stage-scene__side stage-scene__rule" data-who="you">
         <Chip who="you">Saved, for customer screens</Chip>
-        <p className="stage-scene__says">{outcome.guidance}</p>
+        <p className="stage-scene__says">{outcome.rule.text}</p>
       </div>
       <p className="stage-scene__fact stage-scene__fact--open">
         <Chip who="stop">Not known yet</Chip>

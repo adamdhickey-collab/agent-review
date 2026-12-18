@@ -238,7 +238,7 @@ export const AStageNotOpenYet: Story = {
 export const Learn: Story = {
   args: { stage: 'learn' },
   decorators: [inStore(built)],
-  parameters: { docs: { description: { story: 'The handoff to engineering (the design intent, what was verified in the prototype and what only the simulated agent reports, the production work still to do, and who owns what), what is unknown, what to measure, and the rule to save, with a later run that follows it only once it is saved. With no Archived view required, the unknowns say restoring is still a support ticket; with the review stopping only for an active customer, what to measure is how often it appears and whether people read it.' } } },
+  parameters: { docs: { description: { story: 'The handoff to engineering (the design intent, what was verified in the prototype and what only the simulated agent reports, the production work still to do, and who owns what), what is unknown, what to measure, and the rule to save: tried first on three cases it wasn’t written from (keep, revise, or limit each), then saved, with a later run that follows it, or asks where the rule says it stops. With no Archived view required, the unknowns say restoring is still a support ticket; with the review stopping only for an active customer, what to measure is how often it appears and whether people read it.' } } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvasElement.querySelector('.cycle__facts--record')).toHaveTextContent('Review only when someone’s active.');
@@ -252,9 +252,24 @@ export const Learn: Story = {
     await expect(canvas.getAllByText('The simulated agent’s report').length).toBeGreaterThan(0);
     await expect(canvas.getByText('Engineering review and acceptance before it ships.')).toBeVisible();
     await expect(canvas.getByText('Design systems lead')).toBeVisible();
-    /* The rule is followed later only once it is saved. */
+    /* The rule is tried on three cases before it can be saved: a revision is a sentence it gains, a limit is where the next agent asks. */
+    const save = canvas.getByRole('checkbox', { name: /Save the rule/ });
+    await expect(save).toBeDisabled();
+    await expect(canvas.getByText(/Tried on 0 of 3 cases/)).toBeVisible();
+    const call = (name: RegExp, pick: string) => userEvent.click(within(canvas.getByRole('group', { name })).getByRole('button', { name: pick }));
+    await call(/owes an invoice/, 'Revise');
+    await expect(canvasElement.querySelector('.cycle__rule')).toHaveTextContent('A record that owes money is named before the press.');
+    await call(/asked to close/, 'Keep');
+    await expect(save).toBeDisabled();
+    await call(/merging duplicate/, 'Limit');
+    await expect(canvasElement.querySelector('.cycle__rule-facts')).toHaveTextContent('Merging records. There, the agent asks.');
+    await expect(canvasElement.querySelector('.cycle__list--open')).toHaveTextContent('Whether the rule holds on a case nobody listed.');
+    /* The rule is followed later only once it is saved, and a later merge asks, because the rule says merging is outside it. */
     await expect(canvasElement.querySelector('.cycle__later')).toHaveTextContent('Asks again');
-    await userEvent.click(canvas.getByRole('checkbox', { name: /Save the rule/ }));
+    await expect(save).toBeEnabled();
+    await userEvent.click(save);
+    await expect(canvasElement.querySelector('.cycle__later')).toHaveTextContent('Asks, as the rule says');
+    await call(/merging duplicate/, 'Keep');
     await expect(canvasElement.querySelector('.cycle__later')).toHaveTextContent('Follows the rule');
     await expect(canvas.getByRole('link', { name: /Learn.*decided/ })).toBeVisible();
   },

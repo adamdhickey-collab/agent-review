@@ -15,7 +15,9 @@ export function isScene(id: string): id is SceneId {
     first, all three tried, the agent's review kept with a condition (it
     stops only for a batch with an active customer; until 2026-11-02 this
     was undo, chosen against the recommendation), the agent's stop
-    answered, the rule kept. Every scene reads its words from this,
+    answered, the rule tried on three cases (kept for the customer who
+    asked to close, revised for money owed, limited at merging) and kept.
+    Every scene reads its words from this,
     through the cycle's own functions. */
 export const STORY: CycleState = {
   ...initialCycle(),
@@ -27,5 +29,6 @@ export const STORY: CycleState = {
   stops: 'active',
   delegated: true,
   answer: 'inline',
+  challenge: { owing: 'revise', closing: 'keep', merge: 'limit' },
   kept: true,
 };

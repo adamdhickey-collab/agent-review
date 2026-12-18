@@ -1,4 +1,4 @@
-import { DIRECTIONS, PRIORITY, REQUIREMENT, STOP_WHEN, initialCycle, reduceCycle, stopOf, type CycleAction, type CycleState, type StageId } from '../../data/cycle';
+import { DIRECTIONS, PRIORITY, REQUIREMENT, STOP_WHEN, initialCycle, reduceCycle, stopOf, type CaseCall, type CaseId, type CycleAction, type CycleState, type StageId } from '../../data/cycle';
 
 /* THE TOUR'S SCRIPT (2026-11-18). The guided tour plays the design cycle by
    pressing the cycle's own controls, so this file is a list of beats, and a
@@ -43,6 +43,15 @@ export interface Beat {
   /** What the presses do, as the reducer's actions. */
   does: CycleAction[];
 }
+
+/* The tour's calls on the three cases the rule is tried on, one of each
+   kind: money owed is a revision, the customer who asked to close holds,
+   and merging is outside the rule. */
+const STORY_CALLS: readonly { id: CaseId; call: CaseCall }[] = [
+  { id: 'owing', call: 'revise' },
+  { id: 'closing', call: 'keep' },
+  { id: 'merge', call: 'limit' },
+];
 
 /* ---------- finding the cycle's controls ---------- */
 
@@ -198,6 +207,14 @@ export const BEATS: readonly Beat[] = [
     caption: 'The checks pass. No check can say whether people notice what changed, and nothing here was tested with real people.',
     steps: [{ show: () => q('.cycle__main .cycle__checks') }],
     does: [],
+  },
+  {
+    stage: 'learn',
+    decision: true,
+    caption: 'Before saving the rule, the designer tries it on three cases it wasn’t written from. One gets a revision, one holds, and merging is left outside it.',
+    why: 'A rule that fixed one batch has only been tried on that batch. The designer decides where it stops, and there the next agent asks.',
+    steps: STORY_CALLS.map(({ id, call }) => ({ press: () => q(`.cycle__case[data-case="${id}"] [data-call="${call}"]`), frame: () => q(`.cycle__case[data-case="${id}"]`) })),
+    does: STORY_CALLS.map(({ id, call }) => ({ type: 'case', id, call })),
   },
   {
     stage: 'learn',

@@ -217,6 +217,6 @@ test('the experiment, the catalog, the source and the walkthrough are still reac
 
   await open(page, '#/');
   await page.getByRole('button', { name: 'Watch the tour' }).first().click();
-  await expect(page.getByRole('region', { name: 'Guided tour' })).toContainText('Step 1 of 18');
+  await expect(page.getByRole('region', { name: 'Guided tour' })).toContainText('Step 1 of 19');
   await expect(page).toHaveURL(/#\/cycle\/discover$/);
 });

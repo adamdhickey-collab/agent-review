@@ -1343,6 +1343,63 @@
   line-height: var(--leading-ui);
 }
 
+/* The three cases the rule is tried on before it is saved: the case, what
+   the rule as written does with it, and the designer's call. A card each,
+   on the surface's own hairline, tinted once it has a call. */
+.cycle__cases {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.cycle__case {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.cycle__case[data-called] {
+  border-color: var(--color-accent-border);
+}
+
+.cycle__case-written {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: var(--space-3);
+  width: 100%;
+  line-height: var(--leading-ui);
+}
+
+.cycle__case-label {
+  color: var(--color-text-muted);
+}
+
+.cycle__case-calls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.cycle__case-calls .btn[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.cycle__case .cycle__consequence {
+  width: 100%;
+}
+
+.cycle__cite {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 /* The saved rule's scope and what it carries, under the rule. */
 .cycle__rule-facts {
   display: grid;
