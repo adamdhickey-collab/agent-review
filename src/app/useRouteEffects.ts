@@ -55,7 +55,9 @@ function place(y: number, settle = false) {
 export function useRouteEffects(route: Route, arrival: Arrival) {
   const store = useStore();
   const screen =
-    route.name === 'compare'
+    route.name === 'review'
+      ? 'Review the change'
+      : route.name === 'compare'
         ? 'Compare the fixes'
         : route.name === 'decision'
           ? 'My design decision'

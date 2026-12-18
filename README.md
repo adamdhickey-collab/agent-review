@@ -53,6 +53,22 @@ opens once the one before it is decided, and the bar drops the product's
 other places. The two runs above are still there, linked where the cycle
 ends.
 
+Its fourth iteration (2026-12-18) puts the review itself in front. `#/`
+opens on one change to review (`src/review/ReviewScreen`, data in
+`src/data/review.ts`): the agent's fix to bulk archive, six changes
+sorted by who has to look. Three went through on the checks, one is the
+designer's decision (accept, send back, set a condition, or ask for more
+information, tried on the working screen), one touches the shared table
+and can only be sent to its owner, and one is a business question. The
+decision leaves a rule with a reason, a scope, an owner, and a way to
+revoke it, and the rule can be tried on three cases it was not written
+from. The people, the sending, and the saving are simulated and labeled
+so. The design cycle is unchanged at `#/cycle/discover`, one link in,
+with the tour, the comparison (`#/compare`), and the two runs. The reason
+for the move: comparing three working versions is what Design Workbench
+(a separate project, on adamhickey.com) is about, and this product is
+about overseeing what an agent built.
+
 - The product: https://adamdhickey-collab.github.io/agent-review/
 - The Storybook: https://adamdhickey-collab.github.io/agent-review/storybook/
 - The case study: https://adamhickey.com/lab/agent-review.html

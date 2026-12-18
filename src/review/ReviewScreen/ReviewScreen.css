@@ -1,0 +1,253 @@
+/* THE CHANGE REVIEW. One column, the quick path's container, the cycle's
+   type. What is its own: the request, the groups of changes, and the
+   summary's lines. Every value is a token.
+
+   A group is a square-cornered band under a hairline, not a card: six
+   cards on one screen would read as a dashboard, and the screen is a list
+   to work down. The one surface with weight is the working product. */
+
+.review__request {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 44rem;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--text-lg);
+  line-height: var(--leading-ui);
+}
+
+.review__request-label {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+}
+
+.review .quick__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.review__progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.review__progress strong {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+.review__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.review__group + .review__group {
+  margin-top: var(--space-5);
+}
+
+.review__group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.review__group-name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.review__count {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.review__group-says {
+  max-width: 44rem;
+  color: var(--color-text-secondary);
+  line-height: var(--leading-body);
+}
+
+.review__change {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.review__change > * {
+  max-width: 100%;
+}
+
+.review__change > .review__try,
+.review__change > .review__answers {
+  align-self: stretch;
+}
+
+.review__what {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-ui);
+}
+
+.review__what > .test-status {
+  flex: none;
+  min-height: calc(var(--leading-ui) * 1em);
+}
+
+.review__change > .review__detail {
+  align-self: stretch;
+}
+
+.review__why {
+  max-width: 44rem;
+  color: var(--color-text-secondary);
+  line-height: var(--leading-body);
+}
+
+.review__passed {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.review__detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.review__detail-list > div {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.review__detail-list dt {
+  color: var(--color-text-muted);
+}
+
+.review__detail-list dd {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.review__try {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.review__try-says {
+  max-width: 36rem;
+  color: var(--color-text-secondary);
+  line-height: var(--leading-ui);
+}
+
+.review__try-says strong {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+.review__unsettled,
+.review__not-yours {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 44rem;
+  line-height: var(--leading-ui);
+}
+
+.review__unsettled > .icon {
+  flex: none;
+  margin-top: var(--space-1);
+  color: var(--color-warning);
+}
+
+.review__not-yours {
+  color: var(--color-text-secondary);
+}
+
+.review__not-yours > .icon {
+  flex: none;
+  margin-top: var(--space-1);
+}
+
+.review__unsettled strong {
+  font-weight: var(--weight-semibold);
+}
+
+.review .cycle__from a,
+.review__not-yours a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.review__answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.review__rule-facts > div {
+  max-width: 48rem;
+}
+
+.review__cases > .cycle__lead,
+.review__cases > .cycle__cases,
+.review__cases > .cycle__from {
+  margin-top: var(--space-3);
+}
+
+.review__lines li[data-state='open'] {
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 47.99rem) {
+  .review__passed,
+  .review__answers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (pointer: coarse) {
+  .review .cycle__links a,
+  .review .cycle__from a,
+  .review__not-yours a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-height-touch);
+  }
+}

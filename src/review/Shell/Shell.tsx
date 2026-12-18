@@ -70,7 +70,12 @@ import './Shell.css';
    mark pressed anywhere a person is not typing (app/shortcuts.ts has the
    rules). The button is the way in that is always there: the key can be
    switched off, and a pointer has no question mark. It is not on a phone's
-   bar, where there is no keyboard to have shortcuts for. */
+   bar, where there is no keyboard to have shortcuts for.
+
+   THE FRONT DOOR'S BAR, since 2026-12-18. The change review at "/" takes
+   the quick path's bar, the name and two links, and keeps the demo role,
+   because a visitor decides there as Adam. The product's name goes to the
+   review from everywhere. */
 
 const APPEARANCES: SegmentedOption<Appearance>[] = [
   { value: 'light', label: 'Light', icon: 'sun', iconOnly: true },
@@ -100,7 +105,8 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
   const singleKeys = useSingleKeys();
   const [sheet, setSheet] = useState(false);
   const guided = route.name === 'cycle';
-  const quick = route.name === 'compare' || route.name === 'decision' || route.name === 'about';
+  const front = route.name === 'review';
+  const quick = front || route.name === 'compare' || route.name === 'decision' || route.name === 'about';
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -125,7 +131,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
         Skip to content
       </a>
       <header className="shell__bar">
-        <a className="shell__brand" href={href({ name: 'cycle', stage: 'discover' })} aria-label="Agent Review, start of the design cycle">
+        <a className="shell__brand" href={href({ name: 'review' })} aria-label="Agent Review, the change to review">
           <AppMark />
           <span>Agent Review</span>
         </a>
@@ -193,7 +199,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
               <code>relay/web</code>
             </span>
           )}
-          {quick ? null : (
+          {quick && !front ? null : (
             <span className="shell__user">
               <span className="shell__avatar" aria-hidden="true">
                 AH

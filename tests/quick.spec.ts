@@ -40,7 +40,7 @@ const selected = (page: Page) => page.getByRole('toolbar', { name: 'Selected cus
 const cycleKept = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem('agent-review:cycle') ?? 'null'));
 
 test('a fresh session opens on the first stage, and its shortcut opens a working fix', async ({ page }) => {
-  await open(page, './');
+  await open(page, '#/cycle/discover');
   await expect(h1(page)).toHaveText('Something is wrong with archiving. What, exactly?');
   await expect(page.locator('.cycle__rail')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Watch the tour' }).first()).toBeVisible();
@@ -175,7 +175,7 @@ test('progress in the cycle survives a visit to the quick path, and the stages s
 });
 
 test('the quick path works from the keyboard', async ({ page }) => {
-  await open(page, '#/');
+  await open(page, '#/cycle/discover');
   const short = page.getByRole('link', { name: 'Compare the three fixes' });
   for (let i = 0; i < 20; i++) {
     await page.keyboard.press('Tab');
@@ -215,7 +215,7 @@ test('the experiment, the catalog, the source and the walkthrough are still reac
   await expect(page.getByRole('link', { name: /The source, on GitHub/ })).toHaveAttribute('href', 'https://github.com/adamdhickey-collab/agent-review');
   await expect(page.getByRole('link', { name: 'All three versions in the review queue' })).toHaveAttribute('href', '#/queue');
 
-  await open(page, '#/');
+  await open(page, '#/cycle/discover');
   await page.getByRole('button', { name: 'Watch the tour' }).first().click();
   await expect(page.getByRole('region', { name: 'Guided tour' })).toContainText('Step 1 of 19');
   await expect(page).toHaveURL(/#\/cycle\/discover$/);
