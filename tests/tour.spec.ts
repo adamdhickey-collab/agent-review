@@ -48,7 +48,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-const BEATS = 18;
+const BEATS = 19;
 const said = (page: Page) => page.evaluate(() => (window as unknown as { __said: string[] }).__said.slice());
 const bar = (page: Page) => page.getByRole('region', { name: 'Guided tour' });
 const cycle = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem('agent-review:cycle') ?? '{}'));
@@ -62,7 +62,7 @@ test('pressed through under reduced motion, the tour ends in the case study’s 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, '#/cycle/discover');
   await page.getByRole('button', { name: 'Watch the tour' }).click();
-  await expect(bar(page)).toContainText('Step 1 of 18 · Paused');
+  await expect(bar(page)).toContainText('Step 1 of 19 · Paused');
   await expect(bar(page)).toContainText('Simulated demo');
   /* Nothing moves for a reader who asked for stillness: no pointer is drawn. */
   await expect(page.locator('.tour-layer__pointer')).toHaveCount(0);
@@ -83,6 +83,7 @@ test('pressed through under reduced motion, the tour ends in the case study’s 
     required: { restore: true, who: true, 'only-active': true },
     delegated: true,
     answer: 'inline',
+    challenge: { owing: 'revise', closing: 'keep', merge: 'limit' },
     kept: true,
   });
   for (const tried of Object.values(s.trials as Record<string, string[]>)) expect(tried).toContain('archived');
@@ -103,13 +104,13 @@ test('it starts from anywhere, pauses, goes to a stage, and hands the page over'
   await open(page, '#/cycle/define');
   await page.getByRole('button', { name: 'Watch the tour' }).click();
   await expect(page).toHaveURL(/#\/cycle\/discover$/);
-  await expect(bar(page)).toContainText('Step 1 of 18');
+  await expect(bar(page)).toContainText('Step 1 of 19');
   expect(await cycle(page)).toMatchObject({ reading: null, priority: null });
 
   /* Focus is in the bar, and stays there while the tour presses the page. */
   const pause = bar(page).getByRole('button', { name: 'Pause the tour' });
   await expect(pause).toBeFocused();
-  await expect(bar(page)).toContainText('Step 5 of 18', { timeout: 45_000 });
+  await expect(bar(page)).toContainText('Step 5 of 19', { timeout: 45_000 });
   await expect(page.getByRole('button', { name: /Chosen Correct the summary/ })).toBeVisible({ timeout: 10_000 });
   await expect(pause).toBeFocused();
   await page.keyboard.press('Space');
@@ -121,7 +122,7 @@ test('it starts from anywhere, pauses, goes to a stage, and hands the page over'
   /* A stage's chapter goes there, with every earlier choice made. */
   await bar(page).getByRole('button', { name: /^4\s*Evaluate$/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Which direction, and when does it stop?' })).toBeVisible();
-  await expect(bar(page)).toContainText('Step 12 of 18');
+  await expect(bar(page)).toContainText('Step 12 of 19');
   expect(await cycle(page)).toMatchObject({ reading: 'correct', priority: 'recovery' });
   await expect(page.getByRole('button', { name: /Chosen Review batch/ })).toBeVisible({ timeout: 15_000 });
 
@@ -137,13 +138,13 @@ test('it starts from anywhere, pauses, goes to a stage, and hands the page over'
 test('the arrows step, Escape leaves, and a press on the page pauses', async ({ page }) => {
   await open(page, '#/cycle/discover');
   await page.getByRole('button', { name: 'Watch the tour' }).click();
-  await expect(bar(page)).toContainText('Step 1 of 18');
+  await expect(bar(page)).toContainText('Step 1 of 19');
   await page.keyboard.press('ArrowRight');
-  await expect(bar(page)).toContainText('Step 2 of 18');
+  await expect(bar(page)).toContainText('Step 2 of 19');
   await page.keyboard.press('ArrowRight');
-  await expect(bar(page)).toContainText('Step 3 of 18');
+  await expect(bar(page)).toContainText('Step 3 of 19');
   await page.keyboard.press('ArrowLeft');
-  await expect(bar(page)).toContainText('Step 2 of 18');
+  await expect(bar(page)).toContainText('Step 2 of 19');
 
   await page.getByRole('heading', { level: 1 }).click();
   await expect(bar(page)).toContainText('Paused');
@@ -158,7 +159,7 @@ test('the arrows step, Escape leaves, and a press on the page pauses', async ({ 
 test('the close in the corner leaves the tour from its first step', async ({ page }) => {
   await open(page, '#/cycle/discover');
   await page.getByRole('region', { name: /Watch a designer orchestrate an agent/ }).getByRole('button', { name: 'Watch the tour' }).click();
-  await expect(bar(page)).toContainText('Step 1 of 18');
+  await expect(bar(page)).toContainText('Step 1 of 19');
   await bar(page).getByRole('button', { name: 'Close the tour' }).click();
   await expect(bar(page)).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
@@ -172,13 +173,13 @@ test('the narration is off until turned on, then reads each caption as it plays,
   const voice = bar(page).getByRole('button', { name: 'Narration' });
   /* Off by default: nothing is said, and nothing is kept. Turned on, it reads the line on screen and is remembered. */
   await expect(voice).toHaveAttribute('aria-pressed', 'false');
-  await expect(bar(page)).toContainText('Step 1 of 18');
+  await expect(bar(page)).toContainText('Step 1 of 19');
   expect(await said(page)).toEqual([]);
   await voice.click();
   await expect(voice).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => localStorage.getItem('agent-review:tour-narration'))).toBe('on');
   /* Each beat's words, sentence by sentence, before the beat moves on. */
-  await expect(bar(page)).toContainText('Step 3 of 18', { timeout: 30_000 });
+  await expect(bar(page)).toContainText('Step 3 of 19', { timeout: 30_000 });
   const first = (await said(page)).join(' ');
   expect(first).toContain('Orchestration is setting an agent up: the evidence, the brief, and the rules it works from.');
   expect(first).toContain('Watch a designer do both.');
@@ -196,7 +197,7 @@ test('the narration is off until turned on, then reads each caption as it plays,
   expect(await page.evaluate(() => localStorage.getItem('agent-review:tour-narration'))).toBeNull();
   await bar(page).getByRole('button', { name: 'Play the tour' }).click();
   const silent = (await said(page)).length;
-  await expect(bar(page)).toContainText('Step 5 of 18', { timeout: 40_000 });
+  await expect(bar(page)).toContainText('Step 5 of 19', { timeout: 40_000 });
   expect((await said(page)).length).toBe(silent);
 });
 

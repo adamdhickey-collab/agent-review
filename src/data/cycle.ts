@@ -101,7 +101,7 @@ export const STAGES: readonly Stage[] = [
     work: 'orchestration',
     name: 'Learn',
     question: 'The feature is built. What is still unknown?',
-    designer: 'Decides what to measure, what to research, and which rule to save.',
+    designer: 'Decides what to measure, and tries the rule on new cases before saving it.',
     agent: 'Lists what was verified and what wasn’t.',
   },
 ];
@@ -710,6 +710,111 @@ export interface Outcome {
   nextTime: string[];
   /** The guidance the decision could leave for the next agent. */
   guidance: string;
+  /** That guidance after the three cases: what the designer added, and where they said it stops. */
+  rule: Rule;
+}
+
+/* THE CHALLENGE (2026-12-18). A rule written from one batch has only been
+   tried on that batch. Before it is saved, Learn puts three cases to it
+   that it wasn't written from, and the designer says of each whether the
+   rule holds, needs a change, or stops short of it. A revision is a
+   sentence the rule gains; a limit is a place the rule names as not its
+   own, where the next agent asks. No call is marked right: the cases are
+   there to find the rule's edge, and where it lies is the designer's to
+   say. The reason is a 2026 study (arXiv 2612.27948) in which a rule
+   cleared its own incident, 6 runs of 6, and changed nothing on a related
+   task: one agent and one pair of tasks, so a prompt to check, not proof. */
+export type CaseId = 'owing' | 'closing' | 'merge';
+export type CaseCall = 'keep' | 'revise' | 'limit';
+
+export const CASE_CALL: Record<CaseCall, string> = { keep: 'Keep', revise: 'Revise', limit: 'Limit' };
+
+export interface RuleCase {
+  id: CaseId;
+  name: string;
+  /** What the rule, as written, does with it. */
+  asWritten: string;
+  /** What each call means here. */
+  calls: Record<CaseCall, string>;
+  /** The sentence a revision adds to the rule. */
+  revision: string;
+  /** What a limit puts outside the rule, as the end of "It doesn't cover ...". */
+  limit: string;
+}
+
+export const CASE_IDS: readonly CaseId[] = ['owing', 'closing', 'merge'];
+
+/** The three cases, for a rule that does or doesn't speak of records at risk. */
+export function casesOf(state: CycleState): RuleCase[] {
+  if (!state.direction) return [];
+  const f = featuresOf(state.direction, state.required);
+  const risk = f['names-active'];
+  const back = f.restore ? 'Restore' : 'Undo';
+  return [
+    {
+      id: 'owing',
+      name: 'A churned customer in the batch still owes an invoice.',
+      asWritten: risk ? 'It isn’t active, so the rule doesn’t count it at risk. It’s archived with the rest.' : 'The rule doesn’t look at who’s in the batch. It’s archived with the rest.',
+      calls: {
+        keep: 'Archive it. The invoice stays in billing.',
+        revise: 'Name it before the press, like an active customer.',
+        limit: 'Money owed is outside the rule. The agent asks.',
+      },
+      revision: 'A record that owes money is named before the press.',
+      limit: 'records that owe money',
+    },
+    {
+      id: 'closing',
+      name: 'An active customer in the batch asked to close its account.',
+      asWritten: risk ? 'It’s active, so the rule names it as at risk, although it asked to go.' : 'The rule doesn’t look at who’s in the batch. It’s archived with the rest.',
+      calls: {
+        keep: risk ? 'Still name it. Someone confirms the request.' : 'Archive it with the rest. It asked to go.',
+        revise: 'Archive it, and note the request on the record.',
+        limit: 'Requests to close are outside the rule. The agent asks.',
+      },
+      revision: risk ? 'A customer who asked to close isn’t at risk, and the request is noted on the record.' : 'A request to close is noted on the archived record.',
+      limit: 'customers who asked to close',
+    },
+    {
+      id: 'merge',
+      name: 'A different action: merging duplicate customers.',
+      asWritten: `Merging removes a record, so the rule applies. But it was written for archiving, and ${back} can’t split a merged record.`,
+      calls: {
+        keep: 'Treat a merge like an archive.',
+        revise: 'Show which record survives before the press.',
+        limit: 'Merging is outside the rule. The agent asks.',
+      },
+      revision: 'A merge shows which record survives before the press.',
+      limit: 'merging records',
+    },
+  ];
+}
+
+export interface Rule {
+  /** The guidance, with each revision the designer made. */
+  text: string;
+  /** What the designer put outside it. */
+  limits: string[];
+  /** How many of the cases have a call. */
+  tried: number;
+}
+
+export function ruleOf(state: CycleState, guidance: string): Rule {
+  const cases = casesOf(state);
+  const revisions = cases.filter((c) => state.challenge[c.id] === 'revise').map((c) => c.revision);
+  const limits = cases.filter((c) => state.challenge[c.id] === 'limit').map((c) => c.limit);
+  return { text: [guidance, ...revisions].join(' '), limits, tried: cases.filter((c) => state.challenge[c.id] !== null).length };
+}
+
+/** Whether every case has a call, which is what saving the rule waits for. */
+export function challenged(state: CycleState): boolean {
+  return CASE_IDS.every((id) => state.challenge[id] !== null);
+}
+
+/** "a, b, and c", for the limits. */
+export function listOf(items: readonly string[]): string {
+  if (items.length < 3) return items.join(' and ');
+  return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
 }
 
 export function outcomeOf(state: CycleState): Outcome | null {
@@ -726,6 +831,7 @@ export function outcomeOf(state: CycleState): Outcome | null {
   if (conditional) unknowns.push(`Whether people read the ${step} when it does appear, or press straight through it.`);
   else if (state.direction === 'confirm') unknowns.push('Whether people read the question by the third batch. The session notes say they don’t.');
   else if (state.direction === 'review') unknowns.push('Whether the operations lead tolerates the review for a couple of hundred rows a quarter.');
+  unknowns.push(challenged(state) ? 'Whether the rule holds on a case nobody listed. Three were tried here, and an agent meets more.' : 'Whether the rule holds anywhere but the batch it came from.');
   unknowns.push('Whether any of this holds with real people. Nothing here was tested with anyone.');
 
   const pace = state.priority !== 'recovery';
@@ -783,7 +889,7 @@ export function outcomeOf(state: CycleState): Outcome | null {
     ],
   };
 
-  return { handoff, unknowns, measures, research, nextTime, guidance };
+  return { handoff, unknowns, measures, research, nextTime, guidance, rule: ruleOf(state, guidance) };
 }
 
 /* ---------- THE STATE, AND THE ONE REDUCER THAT MOVES IT ---------- */
@@ -806,9 +912,13 @@ export interface CycleState {
   delegated: boolean;
   /** The answer to the agent's one stop. */
   answer: string | null;
+  /** The designer's call on each case the rule is tried on, or null until it's made. */
+  challenge: Record<CaseId, CaseCall | null>;
   /** Whether the guidance was kept for the next agent. */
   kept: boolean;
 }
+
+const NO_CALLS: Record<CaseId, CaseCall | null> = { owing: null, closing: null, merge: null };
 
 export function initialCycle(): CycleState {
   return {
@@ -823,6 +933,7 @@ export function initialCycle(): CycleState {
     stops: null,
     delegated: false,
     answer: null,
+    challenge: NO_CALLS,
     kept: false,
   };
 }
@@ -839,12 +950,14 @@ export type CycleAction =
   | { type: 'stop'; when: StopWhen }
   | { type: 'delegate' }
   | { type: 'answer'; answer: string }
+  | { type: 'case'; id: CaseId; call: CaseCall }
   | { type: 'keep'; on: boolean }
   | { type: 'reset' };
 
 /* A choice upstream clears what was built on it downstream, so the screen
    never shows a build the person's current choices wouldn't produce: a new
-   direction un-sends the brief, and a new brief clears the agent's answer. */
+   direction un-sends the brief, and a new brief clears the agent's answer.
+   A new rule is a rule nobody has tried, so its three cases clear too. */
 export function reduceCycle(s: CycleState, a: CycleAction): CycleState {
   switch (a.type) {
     case 'open':
@@ -858,19 +971,22 @@ export function reduceCycle(s: CycleState, a: CycleAction): CycleState {
     case 'try':
       return { ...s, trials: { ...s.trials, [a.direction]: [...s.trials[a.direction], a.event] } };
     case 'choose':
-      return s.direction === a.direction ? s : { ...s, direction: a.direction, reason: null, delegated: false, answer: null, kept: false };
+      return s.direction === a.direction ? s : { ...s, direction: a.direction, reason: null, delegated: false, answer: null, challenge: NO_CALLS, kept: false };
     case 'reason':
       return { ...s, reason: a.text };
     case 'require':
-      return s.required[a.feature] === a.on ? s : { ...s, required: { ...s.required, [a.feature]: a.on }, delegated: false, answer: null, kept: false };
+      return s.required[a.feature] === a.on ? s : { ...s, required: { ...s.required, [a.feature]: a.on }, delegated: false, answer: null, challenge: NO_CALLS, kept: false };
     case 'stop':
-      return s.stops === a.when ? s : { ...s, stops: a.when, required: { ...s.required, 'only-active': a.when === 'active' }, delegated: false, answer: null, kept: false };
+      return s.stops === a.when ? s : { ...s, stops: a.when, required: { ...s.required, 'only-active': a.when === 'active' }, delegated: false, answer: null, challenge: NO_CALLS, kept: false };
     case 'delegate':
       return s.direction ? { ...s, delegated: true } : s;
     case 'answer':
       return s.delegated ? { ...s, answer: a.answer } : s;
+    case 'case':
+      return s.challenge[a.id] === a.call ? s : { ...s, challenge: { ...s.challenge, [a.id]: a.call } };
     case 'keep':
-      return { ...s, kept: a.on };
+      /* A rule is saved once it has been tried on all three cases, and can always be revoked. */
+      return a.on && !challenged(s) ? s : { ...s, kept: a.on };
     case 'reset':
       return initialCycle();
   }
