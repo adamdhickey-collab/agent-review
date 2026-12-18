@@ -695,7 +695,7 @@ stages:
   either follows it without asking or asks again, depending only on whether
   the box is ticked. The model learns nothing from the answer by itself.
 
-### The review in front (2026-12-18, not yet reviewed by Adam)
+### The review in front (2026-12-18)
 
 The front door (`#/`) is the change review, `ReviewScreen`. The design
 cycle keeps every stage, its gate, and its tour at `#/cycle/discover`,
@@ -720,10 +720,10 @@ one link in.
 - **Real and simulated are marked apart.** Changes that happened in the
   recorded Claude Code experiment carry a badge. Priya Raman, Dana
   Whitfield, the sending, and the saving are simulated.
-- **A tension to settle.** Adam twice turned down a start screen in front
-  of the cycle (2026-11-18, 2026-11-23). This is a working review, not a
-  summary, but it does move the cycle one link in. If he wants the cycle
-  back in front, `router.ts` is the one place to change.
+- **Settled the same day.** Adam twice turned down a start screen in
+  front of the cycle (2026-11-18, 2026-11-23). Asked whether this review
+  should stay in front or the cycle go back, he kept the review: it is a
+  working review, not a summary.
 
 ## Exploration: three information architectures
 
